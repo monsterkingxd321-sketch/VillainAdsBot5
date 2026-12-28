@@ -115,7 +115,7 @@ AI_CHAT_MONGODB_URI = _clean_env(
 )
 
 # Log group / channel used for audit logs AND for error reports.
-LOG_GROUP_ID = int(_clean_env(os.getenv("LOG_GROUP_ID", "-1004354441869")) or -1004354441869)
+LOG_GROUP_ID = int(_clean_env(os.getenv("LOG_GROUP_ID", "-1005736240859")) or -1005736240859)
 
 
 
@@ -158,7 +158,7 @@ DEFAULT_GLOBAL_SETTINGS = {
     "price_per_id": float(os.getenv("PRICE_PER_ID", "10.0")),            # Price per extra slot (INR)
     "price_per_slot": float(os.getenv("PRICE_PER_SLOT", os.getenv("PRICE_PER_ID", "10.0"))),  # Price per slot in INR (admin managed)
     "force_join_links": [x.strip() for x in os.getenv("FORCE_JOIN_LINKS", "https://t.me/TheVillainActive,https://t.me/+WzyoJkg4bzhlNTFl").split(",") if x.strip()], # List of usernames/links to force join
-    "log_group_id": int(os.getenv("LOG_GROUP_ID", "-1004354441869")),   # Log group/channel ID
+    "log_group_id": int(os.getenv("LOG_GROUP_ID", "-1005736240859")),   # Log group/channel ID
     "branding_username": os.getenv("BRANDING_USERNAME", None),        # Bot username to append (e.g. via @MyBot)
     "branding_duration": int(os.getenv("BRANDING_DURATION", "30")),          # Duration of branding in days
     "branding_name_enabled": os.getenv("BRANDING_NAME_ENABLED", "True").lower() == "true",    # Enable name branding
