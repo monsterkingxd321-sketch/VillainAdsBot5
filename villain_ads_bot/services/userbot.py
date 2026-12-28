@@ -5136,7 +5136,8 @@ class UserBot:
             except Exception:
                 pass
 
-            if delay is None:
+            explicit_delay = delay is not None
+            if not explicit_delay:
                 delay = utils.get_inter_group_delay(settings)
 
             messages = utils.get_broadcast_messages(settings)
@@ -5341,7 +5342,8 @@ class UserBot:
                         pass
 
                 if index < stats["total"]:
-                    await asyncio.sleep(delay)
+                    cur_delay = delay if explicit_delay else utils.get_inter_group_delay(self.settings)
+                    await asyncio.sleep(cur_delay)
 
             stats["elapsed"] = int(_time.time() - started)
         except Exception as e:

@@ -250,6 +250,16 @@ def get_sessions(user_id: Optional[int] = None, include_bytes: bool = False) -> 
         query = {}
         
     results = list(_db.sessions.find(query, projection))
+    # Overlay recent local writes so immediate UI refreshes / reload_settings()
+    # never see stale DB values before _db_write_executor finishes.
+    if not include_bytes:
+        for i, r in enumerate(results):
+            for k in (r.get("session_id"), r.get("phone")):
+                if k and str(k).strip() in _cached_sessions:
+                    c = _cached_sessions[str(k).strip()]
+                    if now - c.get("time", 0.0) < 10.0:
+                        results[i] = _copy_doc(c["data"])
+                        break
     # Deep copy: the nested settings/stats must not be shared with the cache,
     # otherwise a mutation is visible before it was ever saved.
     _cached_get_sessions[cache_key] = (now + 60.0, [_copy_doc(r) for r in results])  # 60s cache

@@ -20,6 +20,16 @@ from villain_ads_bot.services.userbot import join_vc_by_link, leave_chat_single,
 
 logger = logging.getLogger(__name__)
 
+
+async def _safe_edit_or_respond(event, text: str, buttons=None):
+    """Edits the callback message, ignoring benign MessageNotModifiedError instead of resending."""
+    try:
+        await event.edit(text, buttons=buttons)
+    except Exception as e:
+        if "not modified" in str(e).lower() or type(e).__name__ == "MessageNotModifiedError":
+            return
+        await event.respond(text, buttons=buttons)
+
 # Global in-memory autoplay state per user (also referenced in callback handlers)
 _np_autoplay_state = {}
 
@@ -677,10 +687,7 @@ async def render_broadcast_menu(event, phone: str, user_id: int):
             utils.styled_button("🔙 Back To Dashboard", f"select_bot_{phone}", style="danger")
         ]
     ]
-    try:
-        await event.edit(text, buttons=buttons)
-    except Exception:
-        await event.respond(text, buttons=buttons)
+    await _safe_edit_or_respond(event, text, buttons=buttons)
 
 
 async def render_welcome_menu(event, phone: str, user_id: int):
@@ -724,10 +731,7 @@ async def render_welcome_menu(event, phone: str, user_id: int):
             utils.styled_button("🔙 Back To Dashboard", f"select_bot_{phone}", style="danger")
         ]
     ]
-    try:
-        await event.edit(text, buttons=buttons)
-    except Exception:
-        await event.respond(text, buttons=buttons)
+    await _safe_edit_or_respond(event, text, buttons=buttons)
 
 
 async def render_auto_reply_menu(event, phone: str, user_id: int):
@@ -3223,10 +3227,7 @@ def register_handlers(client):
                 utils.styled_button("🔙 Back To Dashboard", "menu_all_slots", style="danger")
             ]
         ]
-        try:
-            await event.edit(text, buttons=buttons)
-        except Exception:
-            await event.respond(text, buttons=buttons)
+        await _safe_edit_or_respond(event, text, buttons=buttons)
 
     @client.on(events.CallbackQuery(pattern="^all_slots_set_single_msg$"))
     async def all_slots_set_single_msg_callback(event):
@@ -3326,10 +3327,7 @@ def register_handlers(client):
                 utils.styled_button("🔙 Back To Dashboard", "menu_all_slots", style="danger")
             ]
         ]
-        try:
-            await event.edit(text, buttons=buttons)
-        except Exception:
-            await event.respond(text, buttons=buttons)
+        await _safe_edit_or_respond(event, text, buttons=buttons)
 
     @client.on(events.CallbackQuery(pattern="^all_slots_set_single_welcome$"))
     async def all_slots_set_single_welcome_callback(event):
@@ -5409,7 +5407,9 @@ def register_handlers(client):
                 for s in sessions:
                     s.setdefault("settings", {})["broadcast_interval"] = val
                     database.save_session(s)
-                    userbot_manager.reload_bot_settings(s["phone"])
+                    sid = s.get("session_id") or s.get("phone")
+                    if sid:
+                        userbot_manager.reload_bot_settings(sid)
                 flash = f"<blockquote><b>» ⏱️ Interval Updated To {val}s For All Bots!</b></blockquote>"
                 await show_all_slots_dashboard(event, user_id, flash_message=flash, fetch_all=is_system_all_mode(user_id))
                 return
@@ -5425,7 +5425,9 @@ def register_handlers(client):
                 for s in sessions:
                     s.setdefault("settings", {})["inter_group_delay"] = val
                     database.save_session(s)
-                    userbot_manager.reload_bot_settings(s["phone"])
+                    sid = s.get("session_id") or s.get("phone")
+                    if sid:
+                        userbot_manager.reload_bot_settings(sid)
                 flash = f"<blockquote><b>» ⏱️ Inter-Group Delay Updated To {val}s For All Bots!</b></blockquote>"
                 await show_all_slots_dashboard(event, user_id, flash_message=flash, fetch_all=is_system_all_mode(user_id))
                 return
