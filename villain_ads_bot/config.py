@@ -157,7 +157,7 @@ SHARD_ID = int(os.getenv("SHARD_ID", "0") or "0")
 DEFAULT_GLOBAL_SETTINGS = {
     "price_per_id": float(os.getenv("PRICE_PER_ID", "10.0")),            # Price per extra slot (INR)
     "price_per_slot": float(os.getenv("PRICE_PER_SLOT", os.getenv("PRICE_PER_ID", "10.0"))),  # Price per slot in INR (admin managed)
-    "force_join_links": [x.strip() for x in os.getenv("FORCE_JOIN_LINKS", "https://t.me/TheVillainActive,https://t.me/+WzyoJkg4bzhlNTFl").split(",") if x.strip()], # List of usernames/links to force join
+    "force_join_links": [x.strip() for x in os.getenv("FORCE_JOIN_LINKS", "").split(",") if x.strip()], # List of usernames/links to force join
     "log_group_id": int(os.getenv("LOG_GROUP_ID", "-1005736240859")),   # Log group/channel ID
     "branding_username": os.getenv("BRANDING_USERNAME", None),        # Bot username to append (e.g. via @MyBot)
     "branding_duration": int(os.getenv("BRANDING_DURATION", "30")),          # Duration of branding in days
